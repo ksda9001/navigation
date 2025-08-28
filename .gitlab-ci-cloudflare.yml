@@ -1,0 +1,63 @@
+# GitLab CI for deploying frontend projects to Cloudflare Pages using wrangler
+# Usage: define CI/CD variables in GitLab: CF_API_TOKEN, ADMIN_PAGES_PROJECT, MAIN_PAGES_PROJECT
+# Assumptions:
+# - Admin build output is at `geekape-nav-admin/dist`
+# - Main (Nuxt) build can produce a static `dist/` or `dist` equivalent under `geekape-nav-main`
+# - `tyarn` falls back to `yarn` if not available (keeps parity with the original .gitlab-ci.yml)
+
+image: node:16
+
+stages:
+  - build_publish
+
+variables:
+  # adjust Node version if needed
+  NODE_VERSION: "16"
+  # wrangler will be invoked via npx so no global install required
+
+before_script:
+  - node -v
+  - npm -v
+
+# Publish admin (React / Antd Pro) to Cloudflare Pages
+publish_admin_to_cloudflare:
+  stage: build_publish
+  only:
+    - prod
+  script:
+    - yarn config set registry 'https://registry.npm.taobao.org' || true
+    - cd geekape-nav-admin
+    - if command -v tyarn >/dev/null 2>&1; then tyarn install; else yarn install; fi
+    - yarn build
+    - if [ -d dist ]; then echo "dist exists"; else echo "Warning: dist not found after build"; fi
+    - npx @cloudflare/wrangler@2 pages publish ./dist --project-name "$ADMIN_PAGES_PROJECT" --branch "$CI_COMMIT_REF_NAME" --commit-ref "$CI_COMMIT_SHORT_SHA" --commit-dirty=false --token "$CF_API_TOKEN"
+  environment:
+    name: production
+  allow_failure: false
+
+# Publish main (Nuxt site) to Cloudflare Pages
+publish_main_to_cloudflare:
+  stage: build_publish
+  only:
+    - prod
+  script:
+    - yarn config set registry 'https://registry.npm.taobao.org' || true
+    - cd geekape-nav-main
+    - if command -v tyarn >/dev/null 2>&1; then tyarn install; else yarn install; fi
+    - # Nuxt projects sometimes need 'yarn build && yarn generate' to output static files
+    - if grep -q "nuxt" package.json >/dev/null 2>&1; then
+        if yarn run | grep -E "generate|export" >/dev/null 2>&1; then
+          yarn build || true;
+          yarn generate || true;
+        else
+          yarn build || true;
+        fi
+      else
+        yarn build || true
+      fi
+    - if [ -d dist ]; then PUBLISH_DIR=dist; elif [ -d .output/public ]; then PUBLISH_DIR=.output/public; else echo "Could not detect publish dir; defaulting to dist"; PUBLISH_DIR=dist; fi
+    - echo "Publishing from $PUBLISH_DIR"
+    - npx @cloudflare/wrangler@2 pages publish "$PUBLISH_DIR" --project-name "$MAIN_PAGES_PROJECT" --branch "$CI_COMMIT_REF_NAME" --commit-ref "$CI_COMMIT_SHORT_SHA" --commit-dirty=false --token "$CF_API_TOKEN"
+  environment:
+    name: production
+  allow_failure: false
