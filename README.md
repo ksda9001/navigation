@@ -1,3 +1,25 @@
+# navigation — 极客猿导航
+
+**中文** · [English](README.en.md)
+
+## 项目简介
+
+这是一套面向独立开发者的导航网站工程，保留 [geekape/geek-navigation](https://github.com/geekape/geek-navigation) 上游项目的历史和设计资料。当前 `dev` 分支采用 V3.0 的三个独立子项目结构。
+
+| 子项目 | 技术栈与职责 | 本地命令（对应目录） |
+| --- | --- | --- |
+| [geekape-nav-main](geekape-nav-main/) | Nuxt 2 + Vue 2，面向访客的 SSR 导航站 | `npm install`、`npm run dev` |
+| [geekape-nav-admin](geekape-nav-admin/) | React 17 + Ant Design Pro/Umi 3，管理分类、标签和导航审核 | `npm install`、`npm run dev` |
+| [geekape-nav-server](geekape-nav-server/) | Egg.js 2 + TypeScript + MongoDB，登录、导航列表、分类和标签 API | `npm install`、`npm run dev` |
+
+## 本地运行要点
+
+三个子项目各有自己的依赖和说明文件。先配置独立的测试 MongoDB，检查服务端配置以及两个前端的 API 地址；主站的默认开发脚本指向本地 3002 端口，接口服务开发脚本也使用 3002。启动顺序通常为接口服务、主站和后台。
+
+这是较早期的依赖组合（包括旧版 Nuxt 与 node-sass），需选择兼容 Node.js 版本；不保证当前最新版 Node 与旧锁文件直接兼容。不要把真实数据库或服务凭据提交到仓库。
+
+下面保留原项目的截图、历史版本、部署链接和社区资料；这些演示、支持渠道不表示本仓库当前已上线。根目录部署脚本会涉及实际发布，配置和目标环境须单独核实。
+
 <p align="center">
     <img src="http://ww1.sinaimg.cn/large/005tC3DKgy1gtjtpv1yzjj30bo0460t9.jpg" alt="极客猿, 极客猿导航, 独立开发者导航, 导航资源站">
 </p>
@@ -93,3 +115,7 @@ V3.0版本，最大的改动就是把项目**拆分为三个子项目**
 如果你想参与项目，那就尽管提PR吧，让我们共建一个 NO.1 的导航站吧。
 
 > 如果觉得项目还不错, 就点个star吧~
+
+## 许可证
+
+[MIT](LICENSE)，原作者 ZhongChubing；请同时保留上游署名。
