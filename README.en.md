@@ -20,6 +20,38 @@ Each component has its own dependency manifest and README. Set up an isolated te
 
 [Demo](http://nav.geekape.net/) · [Changelog](https://github.com/geekape/geek-navigation/commits/nuxt) · [Bug reports](https://support.qq.com/product/330737). These links are retained from upstream and do not establish a running deployment of this repository.
 
+## Start the three components in separate terminals
+
+Prepare a Node environment compatible with the older Nuxt packages and an isolated test MongoDB. Review the [server database configuration](geekape-nav-server/config/mongodb.ts) and local settings, pointing them to a new test instance rather than existing accounts or records.
+
+**Terminal A: API**
+
+```bash
+cd geekape-nav-server
+npm install
+npm run dev
+```
+
+The checked-in package script specifies port 3002, while the historical server README mentions 7001. Trust the actual listening address in the terminal. Both frontend development proxies target 3002. If startup fails, check MongoDB connectivity, Node compatibility and port availability.
+
+**Terminal B: public site**
+
+```bash
+cd geekape-nav-main
+npm install
+npm run dev
+```
+
+**Terminal C: admin**
+
+```bash
+cd geekape-nav-admin
+npm install
+npm run dev
+```
+
+Open each frontend address shown in its log. Expect a public directory and a management interface; inspect categories and links using isolated test accounts and data only. If requests fail, compare [the Nuxt proxy](geekape-nav-main/nuxt.config.js) and [the admin proxy](geekape-nav-admin/config/proxy.ts) with the actual local API address. Do not claim successful admin login without a configured test account and verified startup.
+
 ## Screenshots
 
 **Public site**
@@ -65,3 +97,4 @@ Upstream welcomes pull requests, issues and community support. The original spon
 ## License
 
 [MIT](LICENSE), original author ZhongChubing; retain upstream notices.
+

@@ -29,6 +29,37 @@
   <a href="http://nav.geekape.net/">Demo</a>  |  <a href="https://github.com/geekape/geek-navigation/commits/nuxt">更新日志</a> | <a href="https://support.qq.com/product/330737">提BUG</a>
 </p>
 
+## 三个独立终端的本地启动顺序
+
+准备兼容旧版 Nuxt/Node 依赖的开发环境与一套独立测试 MongoDB。先审阅 [服务端数据库配置](geekape-nav-server/config/mongodb.ts) 和本地配置文件，将其指向新测试实例，勿复用真实账号及数据。
+
+**终端 A：API**
+
+```bash
+cd geekape-nav-server
+npm install
+npm run dev
+```
+
+当前 package.json 的开发脚本指定 3002，而历史子 README 提及 7001；实际以终端监听地址为准。前台和后台开发代理指向 3002。服务端启动失败时先处理 MongoDB 连接、Node 版本和端口。
+
+**终端 B：主站**
+
+```bash
+cd geekape-nav-main
+npm install
+npm run dev
+```
+
+**终端 C：管理端**
+
+```bash
+cd geekape-nav-admin
+npm install
+npm run dev
+```
+
+打开两个前端各自日志给出的地址。应分别显示公开导航与管理界面；使用独立测试账户/数据检查分类及链接读取。如果前端请求失败，核对 [主站 Nuxt 代理](geekape-nav-main/nuxt.config.js) 与 [管理端代理](geekape-nav-admin/config/proxy.ts) 是否匹配实际本地 API 端口。没有已配置的测试账号、数据或已验证启动日志时，不宣称后台可登录。
 
 ## 极客猿导航截图
 
@@ -51,8 +82,6 @@
 ![Untitled](http://ww1.sinaimg.cn/large/005tC3DKgy1gtjsidpwzpj31hc0qb45u.jpg)
 
 ![Untitled](http://ww1.sinaimg.cn/large/005tC3DKgy1gtjsidmhthj31hc0qbwjh.jpg)
-
-
 
 ## 发展历程
 
@@ -96,7 +125,6 @@ V3.0版本，最大的改动就是把项目**拆分为三个子项目**
 ![功能结构图](http://ww1.sinaimg.cn/large/005tC3DKgy1gtju0h5wytj319s0ht42q.jpg)
 ![信息结构图](http://ww1.sinaimg.cn/large/005tC3DKgy1gtju0h2wd4j30m80ewab8.jpg)
 
-
 ## 赞助
 ![](http://cdn.geekape.net/wp-content/uploads/2021/06/weixin.jpg)
 
@@ -104,7 +132,6 @@ V3.0版本，最大的改动就是把项目**拆分为三个子项目**
 
 ## 技术反馈和交流
 ![](http://cdn.geekape.net/wp-content/uploads/2021/08/1629186749-7e302e188081838.jpg)
-
 
 ## 项目部署
 
@@ -119,3 +146,4 @@ V3.0版本，最大的改动就是把项目**拆分为三个子项目**
 ## 许可证
 
 [MIT](LICENSE)，原作者 ZhongChubing；请同时保留上游署名。
+
